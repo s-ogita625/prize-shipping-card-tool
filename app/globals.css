@@ -1,0 +1,128 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============ パステル背景 (画面用) ============ */
+.bg-dotted {
+  background-image: radial-gradient(
+    rgba(255, 122, 162, 0.15) 1.5px,
+    transparent 1.5px
+  );
+  background-size: 16px 16px;
+}
+
+/* ============ プレビュー縮小ラッパー (画面用) ============ */
+/* A4 (210mm x 297mm) を画面に収まるよう縮小表示する。
+   transform が子の .print-area にも効いてしまうと印刷時に問題になるため、
+   印刷時のスタイルは @media print 側で解除している。 */
+.preview-scale-wrapper {
+  transform: scale(0.65);
+  transform-origin: top center;
+  width: 210mm;
+  height: calc(297mm * 0.65);
+}
+
+/* ============ A4 シート (画面表示用) ============ */
+.sheet {
+  width: 210mm;
+  height: 297mm;
+  background: white;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+  position: relative;
+  overflow: hidden;
+}
+
+/* 縦横 2×2 で切り取り線 */
+.sheet-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  width: 100%;
+  height: 100%;
+}
+
+.cut-line-h {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 1.5px dashed #c9c9d6;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.cut-line-v {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1.5px dashed #c9c9d6;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* 1枚分のカード本体 */
+.card {
+  position: relative;
+  padding: 8mm;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ============ 印刷用 ============ */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: white !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  /* 印刷対象だけ表示 */
+  body * {
+    visibility: hidden;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+
+  /* 画面用の縮小スケールを解除して実寸で印刷する */
+  .preview-scale-wrapper {
+    transform: none !important;
+    width: auto !important;
+    height: auto !important;
+  }
+
+  .print-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 210mm;
+    height: 297mm;
+    box-shadow: none !important;
+    margin: 0 !important;
+    transform: none !important;
+  }
+
+  /* 編集枠の枠線は印刷時に消す */
+  .editable-on-screen {
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    outline: none !important;
+    resize: none !important;
+  }
+}
